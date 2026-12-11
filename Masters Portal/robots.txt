@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /Home/Masters%20Portal/SUPERVISION.html
+
+Sitemap: https://themastersrdc-coaching.github.io/Home/Masters%20Portal/sitemap.xml
