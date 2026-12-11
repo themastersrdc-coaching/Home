@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>THE MASTERS DRC | Vos Compétences Prennent Vie</title>
+  <style>
+    /* =========================================================================
+       1. VARIABLES DE CHARTE GRAPHIQUE (BLEU MASTERS, OR, NOIR & FOND CLAIR)
+       ========================================================================= */
+    :root {
+      --masters-blue: #0095D9;
+      --masters-blue-dark: #0072A8;
+      --masters-gold: #F4B41A;
+      --masters-gold-dark: #D99B06;
+      --masters-dark: #111111;
+      --masters-bg: #F4F8FB;
+      --masters-white: #FFFFFF;
+      --masters-text: #1E293B;
+      --masters-muted: #475569;
+      --masters-border: #CBD5E1;
+      --masters-radius: 14px;
+      --masters-shadow: 0 10px 28px rgba(17, 17, 17, 0.08);
+    }
+
+    /* =========================================================================
+       2. RESET & STYLES GÉNÉRAUX
+       ========================================================================= */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--masters-bg);
+      color: var(--masters-text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .container {
+      width: min(1180px, 92%);
+      margin: 0 auto;
+    }
+
+    /* =========================================================================
+       3. BOUTONS
+       ========================================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0.78rem 1.35rem;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.94rem;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.18s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-blue {
+      background-color: var(--masters-blue);
+      color: var(--masters-white);
+    }
+
+    .btn-blue:hover {
+      background-color: var(--masters-blue-dark);
+    }
+
+    .btn-gold {
+      background-color: var(--masters-gold);
+      color: var(--masters-dark);
+    }
+
+    .btn-gold:hover {
+      background-color: var(--masters-gold-dark);
+    }
+
+    .btn-outline-light {
+      background-color: transparent;
+      color: var(--masters-white);
+      border-color: rgba(255, 255, 255, 0.45);
+    }
+
+    .btn-outline-light:hover {
+      border-color: var(--masters-gold);
+      color: var(--masters-gold);
+    }
+
+    .btn-outline-dark {
+      background-color: var(--masters-white);
+      color: var(--masters-dark);
+      border-color: var(--masters-border);
+    }
+
+    .btn-outline-dark:hover {
+      border-color: var(--masters-blue);
+      color: var(--masters-blue);
+    }
+
+    .btn-sm {
+      padding: 0.55rem 0.95rem;
+      font-size: 0.84rem;
+    }
+
+    /* =========================================================================
+       4. EN-TÊTE & NAVIGATION
+       ========================================================================= */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background-color: var(--masters-white);
+      border-bottom: 3px solid var(--masters-gold);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.75rem 0;
+      flex-wrap: wrap;
+    }
+
+    .brand-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo-img {
+      height: 48px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .brand-text-fallback {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-text-fallback strong {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--masters-dark);
+    }
+
+    .brand-text-fallback span {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--masters-blue);
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 1.15rem;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .nav-links a {
+      padding: 0.35rem 0;
+      border-bottom: 2px solid transparent;
+      transition: color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--masters-blue);
+      border-bottom-color: var(--masters-gold);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       5. SECTION ACCUEIL (HERO)
+       ========================================================================= */
+    .hero-section {
+      position: relative;
+      background: linear-gradient(120deg, var(--masters-blue) 0%, #0077B6 58%, var(--masters-dark) 100%);
+      color: var(--masters-white);
+      padding: 3.4rem 0;
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 2.2rem;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      background-color: var(--masters-gold);
+      color: var(--masters-dark);
+      font-weight: 900;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      font-weight: 900;
+      line-height: 1.12;
+      margin-bottom: 0.9rem;
+    }
+
+    .hero-title span {
+      color: var(--masters-gold);
+    }
+
+    .hero-desc {
+      font-size: 1.02rem;
+      color: rgba(255, 255, 255, 0.93);
+      margin-bottom: 1.5rem;
+      max-width: 600px;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.4rem;
+    }
+
+    .hero-highlights {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: #E2E8F0;
+    }
+
+    .hero-visual-card {
+      background-color: var(--masters-white);
+      color: var(--masters-dark);
+      border-radius: var(--masters-radius);
+      padding: 1rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+      border-bottom: 5px solid var(--masters-gold);
+    }
+
+    .media-slot {
+      width: 100%;
+      height: 230px;
+      border-radius: 10px;
+      object-fit: cover;
+      background-color: #E2E8F0;
+    }
+
+    .hero-visual-caption {
+      margin-top: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .hero-visual-caption small {
+      color: var(--masters-muted);
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       6. TITRES DE SECTION
+       ========================================================================= */
+    .section-block {
+      padding: 3.6rem 0;
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.8rem;
+    }
+
+    .section-kicker {
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--masters-blue);
+      letter-spacing: 0.6px;
+    }
+
+    .section-title {
+      font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+      font-weight: 900;
+      color: var(--masters-dark);
+      line-height: 1.2;
+    }
+
+    .section-sub {
+      color: var(--masters-muted);
+      max-width: 620px;
+      font-size: 0.96rem;
+      margin-top: 0.35rem;
+    }
+
+    /* =========================================================================
+       7. SECTION « À LA UNE » (2 FORMATIONS PHARES)
+       ========================================================================= */
+    .featured-section {
+      background-color: var(--masters-blue);
+      color: var(--masters-white);
+      padding: 3.4rem 0;
+      border-top: 5px solid var(--masters-gold);
+      border-bottom: 5px solid var(--masters-gold);
+    }
+
+    .featured-section .section-kicker {
+      color: var(--masters-gold);
+    }
+
+    .featured-section .section-title {
+      color: var(--masters-white);
+    }
+
+    .featured-section .section-sub {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .featured-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+
+    .featured-card {
+      background-color: var(--masters-white);
+      color: var(--masters-dark);
+      border-radius: var(--masters-radius);
+      overflow: hidden;
+      box-shadow: var(--masters-shadow);
+      display: flex;
+      flex-direction: column;
+      border: 2px solid transparent;
+      transition: transform 0.22s ease, border-color 0.22s ease;
+    }
+
+    .featured-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--masters-gold);
+    }
+
+    .featured-card-body {
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      flex: 1;
+    }
+
+    .badge-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge-tag {
+      background-color: #E0F2FE;
+      color: var(--masters-blue-dark);
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    .duration-pill {
+      background-color: #FEF3C7;
+      color: #92400E;
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+    }
+
+    /* =========================================================================
+       8. CATALOGUE DES FORMATIONS + DÉTAIL SUBTIL AU SURVOL (HOVER)
+       ========================================================================= */
+    .filter-bar {
+      display: flex;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.8rem;
+    }
+
+    .filter-btn {
+      padding: 0.5rem 1rem;
+      border-radius: 999px;
+      border: 1.5px solid var(--masters-border);
+      background-color: var(--masters-white);
+      color: var(--masters-text);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .filter-btn.active,
+    .filter-btn:hover {
+      background-color: var(--masters-dark);
+      color: var(--masters-gold);
+      border-color: var(--masters-dark);
+    }
+
+    .category-group {
+      margin-bottom: 2.5rem;
+    }
+
+    .category-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding-bottom: 0.6rem;
+      margin-bottom: 1.15rem;
+      border-bottom: 2px solid #E2E8F0;
+      flex-wrap: wrap;
+    }
+
+    .category-header h3 {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--masters-dark);
+    }
+
+    .category-header span {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--masters-blue-dark);
+    }
+
+    .courses-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .course-card {
+      position: relative;
+      background-color: var(--masters-white);
+      border-radius: var(--masters-radius);
+      border: 1.5px solid #E2E8F0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .course-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--masters-shadow);
+      border-color: var(--masters-blue);
+    }
+
+    .course-thumb {
+      width: 100%;
+      height: 155px;
+      object-fit: cover;
+      background-color: #E2E8F0;
+    }
+
+    .course-body {
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      flex: 1;
+    }
+
+    .course-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--masters-dark);
+    }
+
+    .course-desc {
+      font-size: 0.89rem;
+      color: var(--masters-muted);
+    }
+
+    /* Détail discret qui s'affirme au survol de la carte */
+    .course-hover-detail {
+      margin-top: auto;
+      padding-top: 0.65rem;
+      border-top: 1px dashed #CBD5E1;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--masters-blue-dark);
+      opacity: 0.78;
+      transform: translateY(2px);
+      transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
+    }
+
+    .course-card:hover .course-hover-detail {
+      opacity: 1;
+      transform: translateY(0);
+      color: var(--masters-dark);
+    }
+
+    .course-footer {
+      padding: 0 1.15rem 1.15rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .coming-soon-card {
+      background: linear-gradient(135deg, #0F172A, #1E293B);
+      color: var(--masters-white);
+      border-radius: var(--masters-radius);
+      padding: 1.6rem;
+      border: 2px dashed var(--masters-gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       9. BOUTIQUE, OPPORTUNITÉS & À PROPOS
+       ========================================================================= */
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .info-card {
+      background-color: var(--masters-white);
+      border-radius: var(--masters-radius);
+      padding: 1.6rem;
+      border: 1.5px solid #E2E8F0;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+    }
+
+    .info-card.dark-accent {
+      background-color: var(--masters-dark);
+      color: var(--masters-white);
+      border-color: var(--masters-gold);
+    }
+
+    .info-card.dark-accent p {
+      color: #CBD5E1;
+    }
+
+    .about-list {
+      margin-top: 0.85rem;
+      padding-left: 1.15rem;
+      font-size: 0.92rem;
+    }
+
+    .about-list li {
+      margin-bottom: 0.4rem;
+    }
+
+    /* =========================================================================
+       10. PIED DE PAGE
+       ========================================================================= */
+    .site-footer {
+      background-color: var(--masters-dark);
+      color: var(--masters-white);
+      padding: 2.5rem 0 1.5rem;
+      border-top: 4px solid var(--masters-blue);
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 2rem;
+      padding-bottom: 1.8rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .footer-bottom {
+      padding-top: 1.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.84rem;
+      color: #94A3B8;
+    }
+
+    /* =========================================================================
+       11. RESPONSIVE
+       ========================================================================= */
+    @media (max-width: 960px) {
+      .hero-grid,
+      .featured-grid,
+      .courses-grid,
+      .two-col-grid,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       EN-TÊTE PRINCIPAL
+       ======================================================================= -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#accueil" class="brand-link">
+        <!-- data-media="logo" est alimenté automatiquement par MEDIA_FILES.logo -->
+        <img
+          data-media="logo"
+          src=""
+          alt="Logo THE MASTERS DRC"
+          class="brand-logo-img"
+          onerror="this.style.display='none'"
+        />
+        <div class="brand-text-fallback">
+          <strong>THE MASTERS DRC</strong>
+          <span>VOS COMPÉTENCES PRENNENT VIE</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigation principale">
+        <a href="#accueil">Home</a>
+        <a href="#boutique">The Masters Shop</a>
+        <a href="#formations">Nos Formations Disponibles</a>
+        <a href="#opportunites">Opportunités</a>
+        <a href="#a-propos">À Propos de Nous</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="Apprenants.html" class="btn btn-blue btn-sm">Espace Apprenant</a>
+        <a href="#" data-role="trainer-chatbot" class="btn btn-gold btn-sm">Devenir Formateur</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       SECTION 1 : ACCUEIL (HERO)
+       ======================================================================= -->
+  <section id="accueil" class="hero-section">
+    <div class="container hero-grid">
+      <div>
+        <span class="hero-tag">Pédagogie Andragogique • Max 3 Semaines</span>
+        <h1 class="hero-title">
+          THE MASTERS : <span>Vos compétences</span> prennent vie.
+        </h1>
+        <p class="hero-desc">
+          Des formations pratiques, orientées résultats et adaptées aux réalités du terrain pour développer
+          de vraies compétences opérationnelles — en package complet ou sur mesure.
+        </p>
+
+        <div class="hero-cta-row">
+          <a href="#formations" class="btn btn-gold">Découvrir les formations</a>
+          <a href="#a-la-une" class="btn btn-outline-light">Voir à la une</a>
+          <a href="Apprenants.html" class="btn btn-blue">Accéder à mon portail</a>
+        </div>
+
+        <div class="hero-highlights">
+          <span>✔ Approche par compétences (andragogie)</span>
+          <span>✔ Formats courts (jusqu'à 3 semaines max)</span>
+          <span>✔ Parcours individuels ou complets</span>
+        </div>
+      </div>
+
+      <div class="hero-visual-card">
+        <!-- data-media="hero" est alimenté automatiquement par MEDIA_FILES.hero -->
+        <img
+          data-media="hero"
+          src=""
+          alt="Apprentissage pratique THE MASTERS"
+          class="media-slot"
+        />
+        <div class="hero-visual-caption">
+          <div>
+            <strong>Prêt à passer à l'action ?</strong><br />
+            <small>Suivi structuré • Sessions validées • Certificat</small>
+          </div>
+          <a href="#" data-role="student-chatbot" class="btn btn-blue btn-sm">S'inscrire / Infos</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SECTION 2 : À LA UNE (2 FORMATIONS PHARES + BOUTON VOIR LES AUTRES)
+       ======================================================================= -->
+  <section id="a-la-une" class="featured-section">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Sélection du moment</div>
+          <h2 class="section-title">À la Une</h2>
+          <p class="section-sub">
+            Deux formations phares mises en avant pour acquérir rapidement des compétences concrètes.
+          </p>
+        </div>
+        <a href="#formations" class="btn btn-gold">Voir les autres formations →</a>
+      </div>
+
+      <div class="featured-grid">
+        <article class="featured-card">
+          <img data-media="uneMarketingBoost" src="" alt="Marketing Digital & Boost Facebook" class="course-thumb" />
+          <div class="featured-card-body">
+            <div class="badge-row">
+              <span class="badge-tag">À la Une • Marketing Digital</span>
+              <span class="duration-pill">Durée : 3 semaines max</span>
+            </div>
+            <h3 class="course-title">Marketing Digital & Boost Facebook</h3>
+            <p class="course-desc">
+              Maîtrisez les fondamentaux du marketing digital, la gestion de communauté et le boost ciblé
+              pour transformer votre visibilité en ventes concrètes.
+            </p>
+            <div class="course-hover-detail">
+              Format pratique : exercices réels • Possibilité de module boost seul
+            </div>
+          </div>
+          <div class="course-footer">
+            <a href="#" data-course="Marketing Digital & Boost Facebook" class="btn btn-blue btn-sm">Demander cette formation</a>
+            <a href="#formations" class="btn btn-outline-dark btn-sm">Catalogue</a>
+          </div>
+        </article>
+
+        <article class="featured-card">
+          <img data-media="uneAnglais" src="" alt="Formation en Anglais" class="course-thumb" />
+          <div class="featured-card-body">
+            <div class="badge-row">
+              <span class="badge-tag">À la Une • Langues & Compétences</span>
+              <span class="duration-pill">Durée : 3 semaines max</span>
+            </div>
+            <h3 class="course-title">Formation en Anglais Pratique</h3>
+            <p class="course-desc">
+              Développez votre aisance à l'oral et à l'écrit dans des situations professionnelles et
+              quotidiennes grâce à une pratique guidée et progressive.
+            </p>
+            <div class="course-hover-detail">
+              Andragogie active : mises en situation • Progression rapide
+            </div>
+          </div>
+          <div class="course-footer">
+            <a href="#" data-course="Formation en Anglais" class="btn btn-blue btn-sm">Demander cette formation</a>
+            <a href="#formations" class="btn btn-outline-dark btn-sm">Catalogue</a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SECTION 3 : NOS FORMATIONS DISPONIBLES
+       ======================================================================= -->
+  <section id="formations" class="section-block">
+    <div class="container">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker">Catalogue par compétences</div>
+          <h2 class="section-title">Nos Formations Disponibles</h2>
+          <p class="section-sub">
+            Choisissez un package complet ou une formation ciblée selon votre objectif. Durée maximale :
+            <strong>3 semaines</strong>, avec une approche andragogique centrée sur la maîtrise pratique.
+          </p>
+        </div>
+      </div>
+
+      <div class="filter-bar" role="tablist" aria-label="Filtrer les formations">
+        <button type="button" class="filter-btn active" data-filter="all">Toutes les formations</button>
+        <button type="button" class="filter-btn" data-filter="informatique">Informatique & Bureautique</button>
+        <button type="button" class="filter-btn" data-filter="marketing">Marketing Digital & Com</button>
+        <button type="button" class="filter-btn" data-filter="design">Graphic Design</button>
+        <button type="button" class="filter-btn" data-filter="rh-sage">Administration, RH & Sage</button>
+        <button type="button" class="filter-btn" data-filter="visa">Procédures Visa</button>
+        <button type="button" class="filter-btn" data-filter="langues">Anglais</button>
+        <button type="button" class="filter-btn" data-filter="coming-soon">Coming Soon</button>
+      </div>
+
+      <!-- PÔLE 1 : INFORMATIQUE & BUREAUTIQUE -->
+      <div class="category-group" data-category="informatique">
+        <div class="category-header">
+          <h3>Informatique & Bureautique</h3>
+          <span>Package Total ou Parcours Personnalisé • Max 3 semaines</span>
+        </div>
+
+        <div class="courses-grid">
+          <article class="course-card">
+            <img data-media="formBureautiqueTotale" src="" alt="Package Bureautique Totale" class="course-thumb" />
+            <div class="course-body">
+              <div class="badge-row">
+                <span class="badge-tag">Package Total</span>
+                <span class="duration-pill">3 semaines max</span>
+              </div>
+              <h4 class="course-title">Bureautique Totale (Word, Excel, PowerPoint)</h4>
+              <p class="course-desc">
+                Un parcours complet pour structurer des documents, traiter des tableaux et concevoir des
+                présentations claires au quotidien.
+              </p>
+              <div class="course-hover-detail">
+                Idéal pour débuter ou consolider l'ensemble des outils bureautiques.
+              </div>
+            </div>
+            <div class="course-footer">
+              <a href="#" data-course="Bureautique Totale" class="btn btn-blue btn-sm">Choisir ce package</a>
+            </div>
+          </article>
+
+          <article class="course-card">
+            <img data-media="formWord" src="" alt="Formation Word" class="course-thumb" />
+            <div class="course-body">
+              <div class="badge-row">
+                <span class="badge-tag">Individuel / Sur mesure</span>
+                <span class="duration-pill">Jusqu'à 2–3 semaines</span>
+              </div>
+              <h4 class="course-title">Word (Mise en forme & Documents pro)</h4>
+              <p class="course-desc">
+                Apprenez à rédiger, organiser et mettre en page des rapports, courriers et dossiers
+                professionnels propres et lisibles.
+              </p>
+              <div class="course-hover-detail">
+                Disponible seul ou intégré à un parcours personnalisé.
+              </div>
+            </div>
+            <div class="course-footer">
+              <a href="#" data-course="Word" class="btn btn-outline-dark btn-sm">Demander Word</a>
+            </div>
+          </article>
+
+          <article class="course-card">
+            <img data-media="formExcel" src="" alt="Formation Excel et Excel Avancé" class="course-thumb" />
+            <div class="course-body">
+              <div class="badge-row">
+                <span class="badge-tag">Individuel / Excel Avancé</span>
+                <span class="duration-pill">Jusqu'à 3 semaines</span>
+              </div>
+              <h4 class="course-title">Excel & Excel Avancé</h4>
+              <p class="course-desc">
+                Prenez uniquement Excel ou Excel Avancé pour automatiser vos calculs, organiser vos données et
+                piloter des tableaux de suivi fiables.
+              </p>
+              <div class="course-hover-detail">
+                Option ciblée : « Je veux juste Excel ou Excel Avancé ».
+              </div>
+            </div>
+            <div class="course-footer">
+              <a href="#" data-course="Excel / Excel Avancé" class="btn btn-outline-dark btn-sm">Demander Excel</a>
+            </div>
+          </article>
+
+          <article class="course-card">
+            <img data-media="formPowerpoint" src="" alt="Formation PowerPoint" class="course-thumb" />
+            <div class="course-body">
+              <div class="badge-row">
+                <span class="badge-tag">Individuel / Sur mesure</span>
+                <span class="duration-pill">Jusqu'à 2 semaines</span>
+              </div>
+              <h4 class="course-title">PowerPoint (Présentations impactantes)</h4>
+              <p class="course-desc">
+                Concevez des supports visuels synthétiques et convaincants pour vos pitchs, réunions et
+                présentations de projet.
+              </p>
+              <div class="course-hover-detail">
+                Focus sur la clarté visuelle et la prise de parole appuyée.
+              </div>
+            </div>
+            <div class="course-footer">
+              <a href="#" data-course="PowerPoint" class="btn btn-outline-dark btn-sm">Demander PowerPoint</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- PÔLE 2 : MARKETING DIGITAL & COMMUNITY MANAGEMENT -->
+      <div class="category-group" data-category="marketing">
+        <div class="category-header">
+          <h3>Marketing Digital & Community Management</h3>
+          <span>Parcours complet ou actions ciblées (Boost Facebook) • Max 3 semaines</span>
+        </div>
+
+        <div class="courses-grid">
+          <article class="course-card">
+            <img data-media="formMarketingDigital" src="" alt="Marketing Digital" class="course-thumb" />
+            <div class="course-body">
+              <div class="badge-row">
+                <span class="badge-tag">Parcours Compétences</span>
+                <span class="duration-pill">3 semaines max</span>
+              </div>
+              <h4 class="course-title">Marketing Digital</h4>
+              <p class="course-desc">
+                Comprenez comment attirer, engager et convertir votre audience en ligne avec des méthodes
+                pratiques adaptées à votre activité.
+              </p>
+              <div class="course-hover-detail">
+                Approche terrain : positionnement, offre et acquisition client.
+              </div>
+            </div>
+            <div class="course-footer">
+              <a href="#" data-course="Marketing Digital" class="btn btn-blue btn-sm">S'inscrire / Infos</a>
+            </div>
+          </article>
+
+          <article class="course-card">
+            <img data-media="formCommunityManagement" src="" alt="Community Management" class="course-thumb" />
+            <div class="course-body">
+              <div class="badge-row">
+                <span class="badge-tag">Gestion de Communauté</span>
+                <span class="duration-pill">Jusqu'à 3 semaines</span>
+              </div>
+              <h4 class="course-title">Community Management</h4>
+              <p class="course-desc">
+                Animez vos pages, planifiez vos publications régulières et interagissez efficacement avec votre
+                communauté pour fidéliser.
+              </p>
+              <div class="course-hover-detail">
+                Régularité éditoriale, relation client et animation quotidienne.
+              </div>
+            </div>
+            <div class="course-footer">
+              <a href="#" data-course="Community Management" class="btn btn-outline-dark btn-sm">S'inscrire / Infos</a>
+            </div>
+          </article>
+
+          <article class="course-card">
+            <img data-media="formBoostFacebook" src="" alt="Boost Facebook & Campagnes Ciblées" class="course-thumb" />
+            <div class="course-body">
+              <div class="badge-row">
+                <span class="badge-tag">Module Ciblé</span>
+                <span class="duration-pill">Format court (≤ 3 sem.)</span>
+              </div>
+              <h4 class="course-title">Boost Facebook & Campagnes Ciblées</h4>
+              <p class="course-desc">
+                Apprenez à lancer et suivre des publications sponsorisées de manière ciblée pour toucher les
+                bonnes personnes sans gaspiller votre budget.
+              </p>
+              <div class="course-hover-detail">
+                Pratique directe sur le paramétrage et le suivi des résultats.
+              </div>
+            </div>
+            <div class="course-footer">
+              <a href="#" data-course="Boost Facebook" class="btn btn-outline-dark btn-sm">S'inscrire / Infos</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- PÔLE 3 : GRAPHIC DESIGN -->
+      <div class="category-group" data-category="design">
+        <div class="category-header">
+          <h3>Graphic Design</h3>
+          <span>Création visuelle & identité • Max 3 semaines</span>
+        </div>
+
+        <div class="courses-grid">
+          <article class="course-card">
+            <img data-media="formGraphicDesign" src="" alt="Graphic Design" class="course-thumb" />
+            <div class="course-body">
+              <div class="badge-row">
+                <span class="badge-tag">Design Graphique</span>
+                <span class="duration-pill">3 semaines max</span>
+              </div>
+              <h4 class="course-title">Graphic Design Pratique</h4>
+              <p class="course-desc">
+                Développez votre sens de la composition, des couleurs et de la typographie pour produire des
+                visuels professionnels et cohérents.
+              </p>
+              <div class="course-hover-detail">
+                Affiches, visuels réseaux sociaux et bases d'identité visuelle.
+              </div>
+            </div>
+            <div class="course-footer">
+              <a href="#" data-course="Graphic Design" class="btn btn-blue btn-sm">S'inscrire / Infos</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- PÔLE 4 : ADMINISTRATION, RH & SUITE SAGE -->
+      <div class="category-group" data-category="rh-sage">
+        <div class="category-header">
+          <h3>Administration, Ressources Humaines (RH) & Logiciels Sage</h3>
+          <span>Gestion administrative, paie et comptabilité • Max 3 semaines</span>
+        </div>
+
+        <div class="courses-grid">
+          <article class="course-card">
+            <img data-media="formAdminRh" src="" alt="Administration et Ressources Humaines" class="course-thumb" />
+            <div class="course-body">
+              <div class="badge-row">
+                <span class="badge-tag">Administration & RH</span>
+                <span class="duration-pill">3 semaines max</span>
+              </div>
+              <h4 class="course-title">Administration & Ressources Humaines (RH)</h4>
+              <p class="course-desc">
+                Maîtrisez les fondamentaux de l'administration et de la gestion RH pour organiser les dossiers,
+                le suivi du personnel et les procédures.
+              </p>
+              <div class="course-hover-detail">
+                Organisation administrative et suivi opérationnel des équipes.
+              </div>
+            </div>
+            <div class="course-footer">
+              <a href="#" data-course="Administration & RH" class="btn btn-blue btn-sm">S'inscrire / Infos</a>
+            </div>
+          </article>
+
+          <article class="course-card">
+            <img data-media="formSageComptable" src="" alt="Sage Comptable" class="course-thumb" />
+            <div class="course-body">
+              <div class="badge-row">
+                <span class="badge-tag">Suite Sage</span>
+                <span class="duration-pill">Jusqu'à 3 semaines</span>
+              </div>
+              <h4 class="course-title">Sage Comptable</h4>
+              <p class="course-desc">
+                Pratiquez la tenue comptable sur Sage : saisie des écritures, journaux, comptes et contrôle
+                des opérations courantes.
+              </p>
+              <div class="course-hover-detail">
+                Pratique guidée sur cas concrets de gestion comptable.
+              </div>
+            </div>
+            <div class="course-footer">
+              <a href="#" data-course="Sage Comptable" class="btn btn-outline-dark btn-sm">S'inscrire / Infos</a>
+            </div>
+          </article>
+
+          <article class="course-card">
+            <img data-media="formSagePaieRh" src="" alt="Sage Paie et Sage RH" class="course-thumb" />
+            <div class="course-body">
+              <div class="badge-row">
+                <span class="badge-tag">Suite Sage • RH</span>
+                <span class="duration-pill">Jusqu'à 3 semaines</span>
+              </div>
+              <h4 class="course-title">Sage Paie & Sage RH</h4>
+              <p class="course-desc">
+                Apprenez à préparer la paie, gérer les éléments variables et structurer le suivi RH sur les
+                outils Sage.
+              </p>
+              <div class="course-hover-detail">
+                Fiches de paie, suivi du personnel et rigueur opérationnelle.
+              </div>
+            </div>
+            <div class="course-footer">
+              <a href="#" data-course="Sage Paie & Sage RH" class="btn btn-outline-dark btn-sm">S'inscrire / Infos</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- PÔLE 5 : PROCÉDURES DE VISA -->
+      <div class="category-group" data-category="visa">
+        <div class="category-header">
+          <h3>Procédures d'Obtention de Visa</h3>
+          <span>Accompagnement méthodologique • Canada & Schengen</span>
+        </div>
+
+        <div class="courses-grid">
+          <article class="course-card">
+            <img data-media="formVisaCanada" src="" alt="Procédure Visa Canada" class="course-thumb" />
+            <div class="course-body">
+              <div class="badge-row">
+                <span class="badge-tag">Procédure Visa</span>
+                <span class="duration-pill">Format intensif (≤ 3 sem.)</span>
+              </div>
+              <h4 class="course-title">Procédure d'Obtention de Visa — Canada</h4>
+              <p class="course-desc">
+                Comprenez les étapes, les exigences documentaires et la structuration d'un dossier de demande
+                de visa pour le Canada avec méthode.
+              </p>
+              <div class="course-hover-detail">
+                Clarté sur les pièces clés et la préparation rigoureuse du dossier.
+              </div>
+            </div>
+            <div class="course-footer">
+              <a href="#" data-course="Visa Canada" class="btn btn-blue btn-sm">S'inscrire / Infos</a>
+            </div>
+          </article>
+
+          <article class="course-card">
+            <img data-media="formVisaSchengen" src="" alt="Procédure Visa Schengen" class="course-thumb" />
+            <div class="course-body">
+              <div class="badge-row">
+                <span class="badge-tag">Procédure Visa</span>
+                <span class="duration-pill">Format intensif (≤ 3 sem.)</span>
+              </div>
+              <h4 class="course-title">Procédure d'Obtention de Visa — Schengen</h4>
+              <p class="course-desc">
+                Maîtrisez les étapes essentielles, la cohérence du projet de voyage et la constitution d'un
+                dossier complet pour l'espace Schengen.
+              </p>
+              <div class="course-hover-detail">
+                Méthode structurée pour éviter les oublis fréquents.
+              </div>
+            </div>
+            <div class="course-footer">
+              <a href="#" data-course="Visa Schengen" class="btn btn-outline-dark btn-sm">S'inscrire / Infos</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- PÔLE 6 : ANGLAIS (MISE EN AVANT) -->
+      <div class="category-group" data-category="langues">
+        <div class="category-header">
+          <h3>Anglais</h3>
+          <span>Formation mise en avant • Expression & Compréhension</span>
+        </div>
+
+        <div class="courses-grid">
+          <article class="course-card" style="border-color: var(--masters-gold);">
+            <img data-media="formAnglais" src="" alt="Formation en Anglais" class="course-thumb" />
+            <div class="course-body">
+              <div class="badge-row">
+                <span class="badge-tag" style="background:#FEF3C7; color:#92400E;">★ Formation Phare</span>
+                <span class="duration-pill">3 semaines max</span>
+              </div>
+              <h4 class="course-title">Formation en Anglais</h4>
+              <p class="course-desc">
+                Gagnez en confiance pour communiquer en anglais dans vos échanges professionnels, études ou
+                déplacements grâce à une pratique régulière.
+              </p>
+              <div class="course-hover-detail">
+                Vocabulaire utile, dialogue pratique et mise en confiance.
+              </div>
+            </div>
+            <div class="course-footer">
+              <a href="#" data-course="Formation en Anglais" class="btn btn-gold btn-sm">Commencer l'Anglais</a>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- PÔLE 7 : COMING SOON -->
+      <div class="category-group" data-category="coming-soon">
+        <div class="category-header">
+          <h3>Coming Soon</h3>
+          <span>Nouvelles formations à venir</span>
+        </div>
+
+        <div class="coming-soon-card">
+          <div>
+            <span class="badge-tag" style="background: var(--masters-gold); color: var(--masters-dark);">COMING SOON</span>
+            <h4 style="font-size: 1.2rem; margin-top: 0.45rem;">De nouveaux parcours arrivent bientôt</h4>
+            <p style="color: #CBD5E1; font-size: 0.92rem; max-width: 650px;">
+              De nouvelles thématiques pratiques seront ajoutées ici au fil des besoins du marché.
+            </p>
+          </div>
+          <a href="#" data-role="student-chatbot" class="btn btn-gold btn-sm">Être alerté des nouveautés</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SECTION 4 : THE MASTERS SHOP & OPPORTUNITÉS
+       ======================================================================= -->
+  <section id="boutique" class="section-block" style="padding-top: 0;">
+    <div class="container two-col-grid">
+      <div class="info-card">
+        <div class="section-kicker">Ressources & Manuels</div>
+        <h2 class="section-title" style="font-size: 1.5rem; margin-top: 0.2rem;">The Masters Shop</h2>
+        <p class="section-sub">
+          Retrouvez nos manuels pratiques et supports pédagogiques conçus pour approfondir vos compétences à
+          votre rythme.
+        </p>
+        <div style="margin-top: 1.1rem; display: flex; gap: 0.65rem; flex-wrap: wrap;">
+          <a href="#" data-role="shop-chatbot" class="btn btn-blue btn-sm">Voir les manuels via le bot</a>
+        </div>
+      </div>
+
+      <div id="opportunites" class="info-card dark-accent">
+        <div class="section-kicker" style="color: var(--masters-gold);">Opportunités & Portails</div>
+        <h2 class="section-title" style="font-size: 1.5rem; color: var(--masters-white); margin-top: 0.2rem;">
+          Rejoignez l'écosystème THE MASTERS
+        </h2>
+        <p style="margin-top: 0.45rem; font-size: 0.94rem;">
+          Déjà inscrit ? Accédez directement à votre suivi. Vous souhaitez encadrer des apprenants ? Passez par
+          le chatbot pour recevoir votre accès formateur.
+        </p>
+        <div style="margin-top: 1.1rem; display: flex; gap: 0.65rem; flex-wrap: wrap;">
+          <a href="Apprenants.html" class="btn btn-blue btn-sm">Espace Apprenant</a>
+          <a href="#" data-role="trainer-chatbot" class="btn btn-gold btn-sm">Devenir Formateur (Chatbot)</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       SECTION 5 : À PROPOS DE NOUS
+       ======================================================================= -->
+  <section id="a-propos" class="section-block" style="padding-top: 0;">
+    <div class="container">
+      <div class="info-card">
+        <div class="section-kicker">Vision & Andragogie</div>
+        <h2 class="section-title" style="margin-top: 0.2rem;">À Propos de Nous</h2>
+        <p class="section-sub">
+          <strong>THE MASTERS DRC</strong> est une structure portée par <strong>Jude Nkengo</strong> (également à la
+          tête de <strong>Jud'Art</strong>), axée sur l'andragogie et la transformation concrète des
+          compétences en opportunités professionnelles.
+        </p>
+        <ul class="about-list">
+          <li><strong>Durée maîtrisée :</strong> des parcours courts (maximum 3 semaines) pour aller droit à l'essentiel.</li>
+          <li><strong>Flexibilité :</strong> packages complets ou choix d'une compétence précise selon vos priorités.</li>
+          <li><strong>Suivi structuré :</strong> validation des sessions, évaluation et certificat dans l'espace dédié.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- =======================================================================
+       PIED DE PAGE
+       ======================================================================= -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <strong style="font-size: 1.15rem; color: var(--masters-gold);">THE MASTERS DRC</strong>
+        <p style="color: #CBD5E1; font-size: 0.9rem; margin-top: 0.5rem;">
+          Vos compétences prennent vie. Formations pratiques, manuels et accompagnement orientés compétences.
+        </p>
+      </div>
+
+      <div>
+        <strong style="font-size: 0.95rem; display: block; margin-bottom: 0.5rem;">Contacts Business</strong>
+        <p style="color: #CBD5E1; font-size: 0.9rem;">
+          WhatsApp / Tél :
+          <a href="https://wa.me/243894004732" target="_blank" rel="noopener noreferrer" style="color: var(--masters-gold);">+243 894 004 732</a>
+        </p>
+        <p style="color: #CBD5E1; font-size: 0.9rem;">
+          E-mail :
+          <a href="mailto:coaching.themastersrdc@gmail.com" style="color: var(--masters-gold);">coaching.themastersrdc@gmail.com</a>
+        </p>
+      </div>
+
+      <div>
+        <strong style="font-size: 0.95rem; display: block; margin-bottom: 0.5rem;">Accès Rapides</strong>
+        <p style="font-size: 0.9rem;"><a href="Apprenants.html" style="color: #93C5FD;">Espace Apprenant</a></p>
+        <p style="font-size: 0.9rem;"><a href="#" data-role="trainer-chatbot" style="color: var(--masters-gold);">Devenir Formateur</a></p>
+        <p style="font-size: 0.9rem;"><a href="Formateurs.html" style="color: #CBD5E1;">Portail Formateur</a></p>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <span>© <span id="currentYear">2026</span> THE MASTERS DRC • Jud'Art. Tous droits réservés.</span>
+      <span>+243 894 004 732 • coaching.themastersrdc@gmail.com</span>
+    </div>
+  </footer>
+
+  <!-- =======================================================================
+       SCRIPT PRINCIPAL : NOMS DES IMAGES, FILTRES & CHATBOT / WHATSAPP
+       ======================================================================= -->
+  <script>
+    /**
+     * 1. LISTE CENTRALISÉE DES NOMS DE FICHIERS IMAGES (DANS LE DOSSIER "assets/")
+     * Pour changer un nom d'image : modifiez simplement le texte entre guillemets.
+     */
+    const ASSETS_FOLDER = "assets/";
+
+    const MEDIA_FILES = {
+      logo: "THEMASTERSLOGO.png",                 // Logo officiel THE MASTERS (PNG)
+      hero: "hero-competences.jpg",               // Visuel d'accueil
+      uneMarketingBoost: "une-marketing-boost.jpg",// À la une #1
+      uneAnglais: "une-anglais.jpg",              // À la une #2
+      formBureautiqueTotale: "form-bureautique-totale.jpg",
+      formWord: "form-word.jpg",
+      formExcel: "form-excel.jpg",
+      formPowerpoint: "form-powerpoint.jpg",
+      formMarketingDigital: "form-marketing-digital.jpg",
+      formCommunityManagement: "form-community-management.jpg",
+      formBoostFacebook: "form-boost-facebook.jpg",
+      formGraphicDesign: "form-graphic-design.jpg",
+      formAdminRh: "form-admin-rh.jpg",
+      formSageComptable: "form-sage-comptable.jpg",
+      formSagePaieRh: "form-sage-paie-rh.jpg",
+      formVisaCanada: "form-visa-canada.jpg",
+      formVisaSchengen: "form-visa-schengen.jpg",
+      formAnglais: "form-anglais.jpg"
+    };
+
+    // Applique automatiquement ASSETS_FOLDER + nom du fichier sur chaque balise [data-media]
+    document.querySelectorAll("[data-media]").forEach((imgEl) => {
+      const key = imgEl.getAttribute("data-media");
+      const fileName = MEDIA_FILES[key];
+      if (fileName) {
+        imgEl.src = `${ASSETS_FOLDER}${fileName}`;
+      }
+    });
+
+    /**
+     * 2. CONFIGURATION DES CONTACTS & LIENS CHATBOT
+     * Renseignez chatbotUrl dès qu'il est prêt ; sinon WhatsApp (+243 894 004 732) prend le relais.
+     */
+    const SITE_CONFIG = {
+      chatbotUrl: "",
+      whatsappNumber: "243894004732",
+      businessEmail: "coaching.themastersrdc@gmail.com"
+    };
+
+    const yearEl = document.getElementById("currentYear");
+    if (yearEl) {
+      yearEl.textContent = new Date().getFullYear();
+    }
+
+    function buildActionUrl(messageText) {
+      const cleanUrl = (SITE_CONFIG.chatbotUrl || "").trim();
+      if (cleanUrl) {
+        return cleanUrl;
+      }
+      return `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(messageText)}`;
+    }
+
+    document.querySelectorAll("[data-course]").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        const courseName = link.getAttribute("data-course") || "une formation";
+        const msg = `Bonjour THE MASTERS DRC, je souhaite des informations / m'inscrire pour : ${courseName}.`;
+        window.open(buildActionUrl(msg), "_blank", "noopener,noreferrer");
+      });
+    });
+
+    document.querySelectorAll("[data-role]").forEach((link) => {
+      link.addEventListener("click", (e) => {
+        e.preventDefault();
+        const role = link.getAttribute("data-role");
+        let msg = "Bonjour THE MASTERS DRC, j'aimerais avoir plus d'informations.";
+
+        if (role === "trainer-chatbot") {
+          msg = "Bonjour THE MASTERS DRC, je souhaite devenir formateur et recevoir mon code / lien d'accès.";
+        } else if (role === "shop-chatbot") {
+          msg = "Bonjour THE MASTERS DRC, je souhaite découvrir les manuels disponibles sur The Masters Shop.";
+        } else if (role === "student-chatbot") {
+          msg = "Bonjour THE MASTERS DRC, je souhaite m'inscrire à une formation ou poser une question.";
+        }
+
+        window.open(buildActionUrl(msg), "_blank", "noopener,noreferrer");
+      });
+    });
+
+    /**
+     * 3. FILTRAGE DES CATÉGORIES DE FORMATIONS
+     */
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const categoryGroups = document.querySelectorAll(".category-group");
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const selectedFilter = btn.getAttribute("data-filter");
+
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+
+        categoryGroups.forEach((group) => {
+          const groupCategory = group.getAttribute("data-category");
+          if (selectedFilter === "all" || groupCategory === selectedFilter) {
+            group.style.display = "block";
+          } else {
+            group.style.display = "none";
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

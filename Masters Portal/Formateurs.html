@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE MASTERS PORTAL | Espace Formateur</title>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --brand-blue: #0095D9;
+            --brand-gold: #F4B41A;
+            --brand-dark: #111111;
+            --bg-light: #F4F8FB;
+            --white: #FFFFFF;
+            --text-gray: #4A5568;
+            --border-color: #CBD5E1;
+            --success: #16A34A;
+            --success-bg: #DCFCE7;
+            --warning-bg: #FEF3C7;
+            --danger: #DC2626;
+            --danger-bg: #FEE2E2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-light); color: var(--brand-dark); line-height: 1.6; min-height: 100vh; }
+
+        header {
+            background-color: var(--brand-dark);
+            color: var(--white);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--brand-blue);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            gap: 1rem;
+        }
+
+        .brand-title { display: flex; align-items: center; gap: 12px; }
+        .brand-logo-badge { background-color: var(--brand-gold); color: var(--brand-dark); font-weight: 900; padding: 0.45rem 0.9rem; border-radius: 6px; font-size: 0.9rem; }
+        .brand-title h1 { font-size: 1.3rem; }
+        .brand-title span { color: var(--brand-gold); }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0.75rem 1.3rem; border-radius: 8px; font-weight: 700; font-size: 0.92rem; cursor: pointer; border: none; transition: transform 0.1s ease, opacity 0.2s ease, background-color 0.2s ease; }
+        .btn:active:not(:disabled) { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.7; cursor: not-allowed; }
+        .btn-block { width: 100%; }
+        .btn-sm { padding: 0.5rem 0.95rem; font-size: 0.84rem; }
+        .btn-blue { background-color: var(--brand-blue); color: var(--white); }
+        .btn-gold { background-color: var(--brand-gold); color: var(--brand-dark); }
+        .btn-dark { background-color: var(--brand-dark); color: var(--white); }
+        .btn-success { background-color: var(--success); color: var(--white); }
+        .btn-danger { background-color: var(--danger); color: var(--white); }
+
+        .spinner {
+            width: 15px;
+            height: 15px;
+            border: 2.5px solid currentColor;
+            border-right-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            animation: spin360 0.7s linear infinite;
+            flex-shrink: 0;
+        }
+        @keyframes spin360 { to { transform: rotate(360deg); } }
+
+        .container { max-width: 1160px; margin: 2rem auto; padding: 0 5%; }
+        .alert { padding: 1rem 1.25rem; border-radius: 8px; margin-bottom: 1.4rem; font-weight: 600; display: none; }
+        .alert.error { background: var(--danger-bg); color: #991B1B; border-left: 4px solid var(--danger); display: block; }
+        .alert.success { background: var(--success-bg); color: #166534; border-left: 4px solid var(--success); display: block; }
+        .alert.info { background: #E0F2FE; color: #075985; border-left: 4px solid var(--brand-blue); display: block; }
+
+        .auth-wrapper { max-width: 680px; margin: 0 auto; background: var(--white); border-radius: 16px; padding: 2.2rem; box-shadow: 0 12px 32px rgba(0,0,0,0.07); border-top: 6px solid var(--brand-gold); }
+        .sub-tabs { display: flex; gap: 8px; border-bottom: 2px solid var(--bg-light); padding-bottom: 0.8rem; margin-bottom: 1.4rem; flex-wrap: wrap; }
+        .sub-tab-btn { background: var(--bg-light); border: none; font-weight: 700; font-size: 0.88rem; color: var(--text-gray); padding: 0.55rem 1rem; border-radius: 8px; cursor: pointer; }
+        .sub-tab-btn.active { background: var(--brand-gold); color: var(--brand-dark); }
+
+        .form-group { margin-bottom: 1.15rem; }
+        .form-group label { display: block; font-weight: 700; margin-bottom: 0.35rem; font-size: 0.9rem; }
+        .form-group input, .form-group select { width: 100%; padding: 0.75rem 0.95rem; border: 1.5px solid var(--border-color); border-radius: 8px; font-size: 0.95rem; }
+
+        .courses-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.65rem; }
+        .course-pill { display: flex; align-items: center; gap: 8px; padding: 0.65rem 0.85rem; border: 1.5px solid var(--border-color); border-radius: 8px; background: var(--bg-light); font-weight: 600; cursor: pointer; }
+
+        .credentials-box { display: none; background: var(--brand-dark); color: var(--white); padding: 1.5rem; border-radius: 12px; margin-top: 1.4rem; border: 2px solid var(--brand-gold); }
+        .cred-row { background: rgba(255,255,255,0.1); padding: 0.65rem 0.9rem; border-radius: 6px; margin: 0.5rem 0; display: flex; justify-content: space-between; font-family: monospace; flex-wrap: wrap; gap: 8px; }
+
+        .banner-header { background: linear-gradient(135deg, var(--brand-dark), #1E293B); color: var(--white); padding: 1.7rem 2rem; border-radius: 16px; margin-bottom: 1.8rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-left: 6px solid var(--brand-blue); }
+        .card { background: var(--white); border-radius: 14px; padding: 1.6rem; box-shadow: 0 6px 18px rgba(0,0,0,0.05); margin-bottom: 1.6rem; border: 1px solid #E2E8F0; }
+        .card-header-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 2px solid var(--bg-light); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+        .student-card { background: var(--white); border: 1px solid #CBD5E1; border-left: 5px solid var(--brand-blue); border-radius: 12px; padding: 1.4rem; margin-bottom: 1.3rem; }
+        .session-row { display: flex; justify-content: space-between; align-items: center; padding: 0.65rem 0.9rem; background: var(--bg-light); border-radius: 8px; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 8px; }
+        .status-pill { font-size: 0.72rem; font-weight: 800; padding: 0.22rem 0.7rem; border-radius: 50px; text-transform: uppercase; }
+        .pill-todo { background: #E2E8F0; color: #334155; }
+        .pill-waiting { background: var(--warning-bg); color: #92400E; }
+        .pill-valid { background: var(--success-bg); color: #166534; }
+        .sync-badge { font-size: 0.75rem; font-weight: 700; color: var(--text-gray); }
+
+        @media (max-width: 760px) { .courses-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand-title">
+            <div class="brand-logo-badge">THE MASTERS</div>
+            <h1>MASTERS PORTAL <span>FORMATEUR</span></h1>
+        </div>
+        <button type="button" id="btnLogout" class="btn btn-danger btn-sm" style="display:none;" onclick="logoutTrainer(this)">Déconnexion</button>
+    </header>
+
+    <div class="container">
+        <div id="globalAlert" class="alert"></div>
+
+        <div id="trainerAuthSection" class="auth-wrapper">
+            <h2 style="text-align:center; margin-bottom:0.35rem;">Espace Formateur</h2>
+            <p style="text-align:center; color:var(--text-gray); margin-bottom:1.4rem; font-size:0.92rem;">
+                Connectez-vous à votre espace pédagogique ou créez votre compte formateur.
+            </p>
+
+            <div class="sub-tabs">
+                <button type="button" id="tabTrLogin" class="sub-tab-btn active" onclick="switchTrTab('login')">Connexion</button>
+                <button type="button" id="tabTrRegister" class="sub-tab-btn" onclick="switchTrTab('register')">Créer un compte</button>
+                <button type="button" id="tabTrRecover" class="sub-tab-btn" onclick="switchTrTab('recover')">Code oublié ?</button>
+            </div>
+
+            <form id="trainerLoginForm">
+                <div class="form-group">
+                    <label for="loginTrId">ID Formateur ou E-mail *</label>
+                    <input type="text" id="loginTrId" placeholder="Ex: FRM-2026-4819 ou formateur@domaine.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginTrCode">Code d'accès privé *</label>
+                    <input type="password" id="loginTrCode" placeholder="Ex: MP-XXXXXX" required>
+                </div>
+                <button type="submit" id="btnTrLogin" class="btn btn-gold btn-block">Ouvrir mon portail formateur</button>
+            </form>
+
+            <div id="trainerRegisterWrapper" style="display:none;">
+                <form id="trainerRegisterForm">
+                    <div class="form-group">
+                        <label for="regTrName">Nom complet *</label>
+                        <input type="text" id="regTrName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regTrEmail">E-mail *</label>
+                        <input type="email" id="regTrEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="regTrPhone">Téléphone / WhatsApp *</label>
+                        <input type="tel" id="regTrPhone" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Matières (2 matières max en plan gratuit)</label>
+                        <div class="courses-grid">
+                            <label class="course-pill"><input type="checkbox" name="trCourse" value="marketing_digital" onchange="checkQuota(this)"><span>Marketing Digital</span></label>
+                            <label class="course-pill"><input type="checkbox" name="trCourse" value="word" onchange="checkQuota(this)"><span>Word</span></label>
+                            <label class="course-pill"><input type="checkbox" name="trCourse" value="excel" onchange="checkQuota(this)"><span>Excel Avancé</span></label>
+                            <label class="course-pill"><input type="checkbox" name="trCourse" value="bureautique_totale" onchange="checkQuota(this)"><span>Bureautique Totale</span></label>
+                            <label class="course-pill"><input type="checkbox" name="trCourse" value="chatbots" onchange="checkQuota(this)"><span>Chatbots Botpress</span></label>
+                        </div>
+                    </div>
+                    <button type="submit" id="btnGenTrainer" class="btn btn-gold btn-block">Générer mon ID Formateur & ma Fiche PDF</button>
+                </form>
+
+                <div id="genTrainerBox" class="credentials-box">
+                    <h3 style="color:var(--brand-gold);">Compte Formateur activé</h3>
+                    <div class="cred-row"><span>ID Formateur :</span><strong id="genTrId">-</strong></div>
+                    <div class="cred-row"><span>Code d'accès :</span><strong id="genTrCode" style="color:#4ADE80;">-</strong></div>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:0.8rem;">
+                        <button type="button" class="btn btn-blue btn-sm" onclick="downloadTrainerPDF()">Télécharger PDF</button>
+                        <button type="button" class="btn btn-gold btn-sm" onclick="enterTrainerPortal(this)">Ouvrir mon portail</button>
+                    </div>
+                </div>
+            </div>
+
+            <form id="trainerRecoverForm" style="display:none;">
+                <p style="font-size:0.88rem; color:var(--text-gray); margin-bottom:1rem;">
+                    Saisissez votre ID Formateur ou votre adresse e-mail afin de recevoir un nouveau code d'accès auprès du service client.
+                </p>
+                <div class="form-group">
+                    <label for="recTrId">ID Formateur ou E-mail *</label>
+                    <input type="text" id="recTrId" placeholder="Ex: FRM-2026-4819" required>
+                </div>
+                <div class="form-group">
+                    <label for="recTrContact">E-mail ou WhatsApp de réception *</label>
+                    <input type="text" id="recTrContact" placeholder="Ex: formateur@domaine.com" required>
+                </div>
+                <button type="submit" id="btnTrRecover" class="btn btn-dark btn-block">Demander la réinitialisation</button>
+            </form>
+        </div>
+
+        <div id="trainerPortalView" style="display:none;">
+            <div class="banner-header">
+                <div>
+                    <h2 id="trNameBanner">Formateur</h2>
+                    <p id="trCoursesBanner" style="color:#CBD5E1;"></p>
+                </div>
+                <div style="text-align:right;">
+                    <div style="font-size:0.8rem; color:#94A3B8;">ID Formateur à partager</div>
+                    <div id="trIdBanner" style="font-size:1.3rem; font-weight:800; color:var(--brand-gold); font-family:monospace;"></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header-title">
+                    <span>Mes Apprenants rattachés</span>
+                    <span id="trSyncStatus" class="sync-badge"></span>
+                </div>
+                <div id="trStudentsList"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header-title"><span>Questions QCM par matière</span></div>
+                <div class="form-group">
+                    <label for="trQuizCourse">Matière</label>
+                    <select id="trQuizCourse" onchange="renderTrainerQCM()"></select>
+                </div>
+                <form id="trAddQForm" style="margin-bottom:1.2rem;">
+                    <div class="form-group">
+                        <label for="trQText">Question *</label>
+                        <input type="text" id="trQText" required>
+                    </div>
+                    <div class="courses-grid">
+                        <div class="form-group"><label for="trOptA">Choix A *</label><input type="text" id="trOptA" required></div>
+                        <div class="form-group"><label for="trOptB">Choix B *</label><input type="text" id="trOptB" required></div>
+                        <div class="form-group"><label for="trOptC">Choix C *</label><input type="text" id="trOptC" required></div>
+                        <div class="form-group">
+                            <label for="trRight">Bonne réponse *</label>
+                            <select id="trRight"><option value="0">Choix A</option><option value="1">Choix B</option><option value="2">Choix C</option></select>
+                        </div>
+                    </div>
+                    <button type="submit" id="btnAddQ" class="btn btn-blue btn-sm">Ajouter la question</button>
+                </form>
+                <div id="trQList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyAZgQZFK3bBk-Ot_vQwGNv8fi-haq-aL1g",
+            authDomain: "themastersrdcportal.firebaseapp.com",
+            projectId: "themastersrdcportal",
+            storageBucket: "themastersrdcportal.firebasestorage.app",
+            messagingSenderId: "241698271009",
+            appId: "1:241698271009:web:a552368251cde5d7a91860",
+            measurementId: "G-N2LNQ9RVWJ"
+        };
+        const SECURITY_SALT = "THE_MASTERS_DRC_SALT_2026_V1";
+
+        const COURSE_CATALOG = {
+            marketing_digital: { title: "Marketing Digital", modules: [{ id: 1, title: "Session 1 : Stratégie & Page Business" }, { id: 2, title: "Session 2 : Contenus & Conversion" }, { id: 3, title: "Session 3 : Campagnes & Suivi" }] },
+            word: { title: "Word", modules: [{ id: 1, title: "Session 1 : Styles & Mise en page" }, { id: 2, title: "Session 2 : Tableaux & En-têtes" }, { id: 3, title: "Session 3 : Sommaire & Publipostage" }] },
+            excel: { title: "Excel Avancé", modules: [{ id: 1, title: "Session 1 : Fonctions conditionnelles" }, { id: 2, title: "Session 2 : Recherche & Nettoyage" }, { id: 3, title: "Session 3 : Tableaux Croisés Dynamiques" }] },
+            bureautique_totale: { title: "Bureautique Totale", modules: [{ id: 1, title: "Session 1 : Rédaction Word" }, { id: 2, title: "Session 2 : Tableurs Excel" }, { id: 3, title: "Session 3 : Présentations & IA" }] },
+            chatbots: { title: "Chatbots Botpress", modules: [{ id: 1, title: "Session 1 : Flux conversationnels" }, { id: 2, title: "Session 2 : Base de connaissances" }, { id: 3, title: "Session 3 : Capture & Publication" }] }
+        };
+
+        let db = null, cloudOn = false, createdTrainer = null;
+        const KEYS = { trainers: "mp_fb_trainers_v1", students: "mp_fb_students_v1", quizzes: "mp_fb_quizzes_v1", recoveries: "mp_fb_recoveries_v1", session: "mp_tr_session_v1" };
+
+        function setBtnLoading(btn, isLoading, loadingText = "Chargement...") {
+            if (!btn) return;
+            if (isLoading) {
+                if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = `<span class="spinner"></span><span>${esc(loadingText)}</span>`;
+            } else {
+                btn.disabled = false;
+                if (btn.dataset.origHtml) {
+                    btn.innerHTML = btn.dataset.origHtml;
+                    delete btn.dataset.origHtml;
+                }
+            }
+        }
+
+        function initDB() {
+            if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== "VOTRE_API_KEY" && typeof firebase !== "undefined") {
+                try {
+                    if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+                    db = firebase.firestore();
+                    cloudOn = true;
+                } catch (e) { cloudOn = false; }
+            }
+        }
+        function readArr(k) { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } }
+        function writeArr(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+        function upsertLocal(col, item) {
+            const arr = readArr(KEYS[col]);
+            const idx = arr.findIndex(x => x.id === item.id);
+            if (idx === -1) arr.push(item); else arr[idx] = { ...arr[idx], ...item };
+            writeArr(KEYS[col], arr);
+        }
+
+        // Lecture rapide locale puis mise a jour Firestore
+        function getAllLocal(col) { return readArr(KEYS[col]); }
+        function getOneLocal(col, id) { return readArr(KEYS[col]).find(x => x.id === id) || null; }
+
+        async function syncCollection(col, queryFn = null) {
+            const localItems = getAllLocal(col);
+            if (!cloudOn || !db) return localItems;
+            try {
+                const ref = queryFn ? queryFn(db.collection(col)) : db.collection(col);
+                const s = await ref.get();
+                const cloudItems = s.docs.map(d => ({ ...d.data(), id: d.id }));
+                const map = new Map();
+                localItems.forEach(x => map.set(x.id, x));
+                cloudItems.forEach(x => {
+                    const merged = { ...(map.get(x.id) || {}), ...x };
+                    map.set(x.id, merged);
+                    upsertLocal(col, merged);
+                });
+                return Array.from(map.values());
+            } catch (e) {
+                return localItems;
+            }
+        }
+
+        async function syncOne(col, id) {
+            const localMatch = getOneLocal(col, id);
+            if (!cloudOn || !db) return localMatch;
+            try {
+                const d = await db.collection(col).doc(id).get();
+                if (d.exists) {
+                    const merged = { ...(localMatch || {}), ...d.data(), id: d.id };
+                    upsertLocal(col, merged);
+                    return merged;
+                }
+            } catch (e) {}
+            return localMatch;
+        }
+
+        // Ecriture optimiste : sauvegarde locale immediate + sync Firestore en arriere-plan
+        function saveOptimistic(col, id, data) {
+            const existing = getOneLocal(col, id) || {};
+            const item = { ...existing, ...data, id };
+            upsertLocal(col, item);
+            if (cloudOn && db) {
+                db.collection(col).doc(id).set(item, { merge: true }).catch(() => {
+                    showAlert("Enregistré localement. Vérifiez vos règles Firestore pour la synchronisation cloud.", "info");
+                });
+            }
+            return item;
+        }
+
+        async function hashCode(str) {
+            const clean = String(str || "").trim();
+            const text = SECURITY_SALT + "::" + clean;
+            if (window.crypto && window.crypto.subtle) {
+                const msg = new TextEncoder().encode(text);
+                const buf = await crypto.subtle.digest("SHA-256", msg);
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+            }
+            let h = 2166136261;
+            for (let i = 0; i < text.length; i++) {
+                h ^= text.charCodeAt(i);
+                h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+            }
+            return "fbk_" + (h >>> 0).toString(16);
+        }
+        function randCode(len, chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789") {
+            let out = "";
+            for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+            return out;
+        }
+        function showAlert(msg, type = "info") {
+            const el = document.getElementById("globalAlert");
+            el.textContent = msg;
+            el.className = "alert " + type;
+        }
+        function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
+
+        function switchTrTab(mode) {
+            document.getElementById("tabTrLogin").classList.toggle("active", mode === "login");
+            document.getElementById("tabTrRegister").classList.toggle("active", mode === "register");
+            document.getElementById("tabTrRecover").classList.toggle("active", mode === "recover");
+
+            document.getElementById("trainerLoginForm").style.display = mode === "login" ? "block" : "none";
+            document.getElementById("trainerRegisterWrapper").style.display = mode === "register" ? "block" : "none";
+            document.getElementById("trainerRecoverForm").style.display = mode === "recover" ? "block" : "none";
+
+            if (mode !== "register") {
+                document.getElementById("genTrainerBox").style.display = "none";
+            }
+            document.getElementById("globalAlert").className = "alert";
+        }
+
+        function checkQuota(cb) {
+            const checked = Array.from(document.querySelectorAll('input[name="trCourse"]:checked'));
+            if (checked.length > 2) {
+                cb.checked = false;
+                showAlert("Maximum 2 matières en plan gratuit.", "error");
+            }
+        }
+
+        function triggerDirectDownload(filename, content, mimeType = "text/html;charset=utf-8") {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function downloadTrainerPDF() {
+            if (!createdTrainer) {
+                showAlert("Aucun identifiant généré pour le moment.", "error");
+                return;
+            }
+            const coursesText = (createdTrainer.assignedCourses || [])
+                .map(k => COURSE_CATALOG[k]?.title || k)
+                .join(", ");
+
+            const JsPDF = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
+            if (JsPDF) {
+                try {
+                    const doc = new JsPDF();
+                    doc.setFontSize(16);
+                    doc.text("THE MASTERS PORTAL - FICHE FORMATEUR", 15, 20);
+                    doc.setFontSize(11);
+                    doc.text("Nom complet : " + createdTrainer.name, 15, 34);
+                    doc.text("E-mail : " + (createdTrainer.email || "-"), 15, 42);
+                    doc.text("Telephone / WhatsApp : " + (createdTrainer.phone || "-"), 15, 50);
+                    doc.text("Matieres : " + coursesText, 15, 58);
+                    doc.setFontSize(12);
+                    doc.text("ID Formateur : " + createdTrainer.id, 15, 72);
+                    doc.text("Code d'acces : " + createdTrainer.code, 15, 80);
+                    doc.setFontSize(10);
+                    doc.text("Instructions : Partagez votre ID Formateur aux apprenants pour leur inscription.", 15, 95);
+                    doc.text("Conservez votre code d'acces prive pour vous connecter a votre espace.", 15, 103);
+                    doc.save("Formateur_" + createdTrainer.id + ".pdf");
+                    return;
+                } catch (e) {}
+            }
+
+            const htmlSheet = `<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><title>Fiche Formateur ${esc(createdTrainer.id)}</title></head><body style="font-family:Arial,sans-serif;padding:32px;">
+                <h2>THE MASTERS PORTAL — FICHE FORMATEUR</h2>
+                <p><strong>Nom complet :</strong> ${esc(createdTrainer.name)}</p>
+                <p><strong>E-mail :</strong> ${esc(createdTrainer.email || "-")}</p>
+                <p><strong>Téléphone / WhatsApp :</strong> ${esc(createdTrainer.phone || "-")}</p>
+                <p><strong>Matières :</strong> ${esc(coursesText)}</p>
+                <p><strong>ID Formateur :</strong> ${esc(createdTrainer.id)}</p>
+                <p><strong>Code d'accès privé :</strong> ${esc(createdTrainer.code)}</p>
+                <p><strong>Instructions :</strong> Partagez uniquement votre ID Formateur aux apprenants et conservez votre code d'accès privé.</p>
+            </body></html>`;
+            triggerDirectDownload("Fiche_Formateur_" + createdTrainer.id + ".html", htmlSheet);
+        }
+
+        document.getElementById("trainerRegisterForm").addEventListener("submit", async e => {
+            e.preventDefault();
+            const btn = document.getElementById("btnGenTrainer");
+            const name = document.getElementById("regTrName").value.trim();
+            const email = document.getElementById("regTrEmail").value.trim().toLowerCase();
+            const phone = document.getElementById("regTrPhone").value.trim();
+            const assignedCourses = Array.from(document.querySelectorAll('input[name="trCourse"]:checked')).map(x => x.value);
+
+            if (!assignedCourses.length || assignedCourses.length > 2) {
+                showAlert("Sélectionnez 1 ou 2 matières.", "error");
+                return;
+            }
+
+            setBtnLoading(btn, true, "Génération...");
+
+            const localExisting = getAllLocal("trainers");
+            if (localExisting.some(t => t.email === email)) {
+                setBtnLoading(btn, false);
+                showAlert("Cette adresse e-mail possède déjà un compte formateur.", "error");
+                return;
+            }
+
+            const trId = "FRM-2026-" + randCode(4, "0123456789");
+            const rawCode = "MP-" + randCode(6);
+            const codeHash = await hashCode(rawCode);
+
+            const payload = {
+                id: trId, name, email, phone, assignedCourses,
+                isPro: false, codeHash,
+                createdAt: new Date().toISOString()
+            };
+
+            saveOptimistic("trainers", trId, payload);
+
+            createdTrainer = { id: trId, code: rawCode, name, email, phone, assignedCourses };
+            document.getElementById("genTrId").textContent = trId;
+            document.getElementById("genTrCode").textContent = rawCode;
+            document.getElementById("genTrainerBox").style.display = "block";
+            document.getElementById("genTrainerBox").scrollIntoView({ behavior: "smooth", block: "nearest" });
+
+            e.target.reset();
+            downloadTrainerPDF();
+            showAlert("ID Formateur (" + trId + ") et code générés.", "success");
+            setBtnLoading(btn, false);
+        });
+
+        function enterTrainerPortal(btn) {
+            if (!createdTrainer) return;
+            setBtnLoading(btn, true, "Ouverture...");
+            sessionStorage.setItem(KEYS.session, createdTrainer.id);
+            renderTrainer().finally(() => setBtnLoading(btn, false));
+        }
+
+        async function findTrainerByKey(key) {
+            const kUpper = key.toUpperCase();
+            const kLower = key.toLowerCase();
+            const matchFn = x =>
+                (x.id && String(x.id).trim().toUpperCase() === kUpper) ||
+                (x.email && String(x.email).trim().toLowerCase() === kLower);
+
+            let tr = getAllLocal("trainers").find(matchFn);
+            if (tr) return tr;
+
+            if (cloudOn && db) {
+                try {
+                    if (kUpper.startsWith("FRM-")) {
+                        const doc = await db.collection("trainers").doc(kUpper).get();
+                        if (doc.exists) {
+                            tr = { ...doc.data(), id: doc.id };
+                            upsertLocal("trainers", tr);
+                            return tr;
+                        }
+                    }
+                    const qSnap = await db.collection("trainers").where("email", "==", kLower).limit(1).get();
+                    if (!qSnap.empty) {
+                        const doc = qSnap.docs[0];
+                        tr = { ...doc.data(), id: doc.id };
+                        upsertLocal("trainers", tr);
+                        return tr;
+                    }
+                } catch (e) {}
+            }
+            const all = await syncCollection("trainers");
+            return all.find(matchFn) || null;
+        }
+
+        document.getElementById("trainerLoginForm").addEventListener("submit", async e => {
+            e.preventDefault();
+            const btn = document.getElementById("btnTrLogin");
+            const key = document.getElementById("loginTrId").value.trim();
+            const code = document.getElementById("loginTrCode").value.trim();
+
+            setBtnLoading(btn, true, "Connexion...");
+
+            try {
+                let tr = await findTrainerByKey(key);
+                if (!tr) {
+                    showAlert("ID Formateur ou e-mail introuvable.", "error");
+                    return;
+                }
+
+                const enteredHash = await hashCode(code);
+                let isValid = (tr.codeHash && enteredHash === String(tr.codeHash).trim()) ||
+                              (tr.rawCode && code.toUpperCase() === String(tr.rawCode).trim().toUpperCase());
+
+                // Si le code a ete regenere recemment dans le cloud, rafraichir ce document precis
+                if (!isValid && cloudOn && db) {
+                    const fresh = await syncOne("trainers", tr.id);
+                    if (fresh) {
+                        tr = fresh;
+                        isValid = (tr.codeHash && enteredHash === String(tr.codeHash).trim()) ||
+                                  (tr.rawCode && code.toUpperCase() === String(tr.rawCode).trim().toUpperCase());
+                    }
+                }
+
+                if (!isValid) {
+                    showAlert("Code d'accès invalide. Vérifiez bien votre code (ex: MP-XXXXXX) ou utilisez « Code oublié ? ».", "error");
+                    return;
+                }
+
+                sessionStorage.setItem(KEYS.session, tr.id);
+                e.target.reset();
+                showAlert("Connexion réussie.", "success");
+                await renderTrainer();
+            } catch (err) {
+                showAlert("Erreur lors de la connexion : " + (err?.message || err), "error");
+            } finally {
+                setBtnLoading(btn, false);
+            }
+        });
+
+        document.getElementById("trainerRecoverForm").addEventListener("submit", async e => {
+            e.preventDefault();
+            const btn = document.getElementById("btnTrRecover");
+            const key = document.getElementById("recTrId").value.trim();
+            const contact = document.getElementById("recTrContact").value.trim();
+
+            setBtnLoading(btn, true, "Envoi...");
+            try {
+                const tr = await findTrainerByKey(key);
+                if (!tr) {
+                    showAlert("Aucun compte formateur trouvé.", "error");
+                    return;
+                }
+                const recId = "REC-" + randCode(4, "0123456789");
+                saveOptimistic("recoveries", recId, {
+                    id: recId, role: "trainer", userId: tr.id, userName: tr.name,
+                    contact, status: "pending", createdAt: new Date().toISOString()
+                });
+                e.target.reset();
+                showAlert("Demande de réinitialisation enregistrée (" + recId + "). Le service client vous transmettra un nouveau code.", "success");
+            } finally {
+                setBtnLoading(btn, false);
+            }
+        });
+
+        function logoutTrainer(btn) {
+            setBtnLoading(btn, true, "Déconnexion...");
+            sessionStorage.removeItem(KEYS.session);
+            createdTrainer = null;
+            renderTrainer().finally(() => setBtnLoading(btn, false));
+        }
+
+        function drawTrainerUI(tr, students) {
+            document.getElementById("trNameBanner").textContent = "Formateur : " + tr.name;
+            document.getElementById("trCoursesBanner").textContent = "Matières : " + (tr.assignedCourses || []).map(k => COURSE_CATALOG[k]?.title || k).join(", ");
+            document.getElementById("trIdBanner").textContent = tr.id;
+
+            const sel = document.getElementById("trQuizCourse");
+            const prevCourse = sel.value;
+            sel.innerHTML = (tr.assignedCourses || []).map(k => `<option value="${k}">${esc(COURSE_CATALOG[k]?.title || k)}</option>`).join("");
+            if (prevCourse && (tr.assignedCourses || []).includes(prevCourse)) sel.value = prevCourse;
+
+            const stBox = document.getElementById("trStudentsList");
+            stBox.innerHTML = students.length ? "" : "<p style='color:var(--text-gray);'>Aucun apprenant inscrit avec votre ID pour le moment.</p>";
+
+            students.forEach(s => {
+                const c = COURSE_CATALOG[s.courseKey] || COURSE_CATALOG.marketing_digital;
+                const card = document.createElement("div");
+                card.className = "student-card";
+                const proposedText = s.proposedSchedule
+                    ? (typeof s.proposedSchedule === "object"
+                        ? `${(s.proposedSchedule.days || []).join(", ")} | Date : ${s.proposedSchedule.date || "-"} | Heure : ${s.proposedSchedule.time || "-"}`
+                        : s.proposedSchedule)
+                    : "Aucune proposition";
+                const currentEditableSched = s.fixedSchedule || (typeof s.proposedSchedule === "string" ? s.proposedSchedule : "");
+
+                card.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:0.8rem;">
+                        <div><strong>${esc(s.name)}</strong> (${esc(s.id)}) — <span style="color:var(--brand-blue);font-weight:700;">${esc(c.title)}</span><br><small>${esc(s.phone)}</small></div>
+                        <span>${s.certified ? `<span class="status-pill pill-valid">Certifié ${s.examScore}%</span>` : `<span class="status-pill pill-todo">En cours</span>`}</span>
+                    </div>
+                    <div style="margin-bottom:0.9rem;background:var(--bg-light);padding:0.85rem;border-radius:8px;">
+                        <div style="font-size:0.88rem;margin-bottom:0.5rem;"><strong>Proposition apprenant :</strong> ${esc(proposedText)}</div>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <input type="text" id="sched_${esc(s.id)}" value="${esc(currentEditableSched)}" placeholder="Ex: Lundi, Mercredi — 14h00" style="flex:1;min-width:220px;padding:0.55rem 0.75rem;border:1.5px solid var(--border-color);border-radius:6px;">
+                            <button type="button" class="btn btn-gold btn-sm" onclick="fixSched('${esc(s.id)}', this)">${s.fixedSchedule ? 'Mettre à jour & verrouiller' : "Verrouiller l'horaire"}</button>
+                        </div>
+                        ${s.fixedSchedule ? `<div style="margin-top:0.45rem;font-size:0.82rem;color:var(--success);font-weight:700;">Horaire actuellement verrouillé côté apprenant : ${esc(s.fixedSchedule)}</div>` : ""}
+                    </div>
+                    ${c.modules.map(m => {
+                        const sOk = (s.studentConfirmedIds||[]).includes(m.id);
+                        const tOk = (s.trainerValidatedIds||[]).includes(m.id);
+                        return `<div class="session-row"><div><strong>${esc(m.title)}</strong> <span class="status-pill ${sOk&&tOk?'pill-valid':(sOk?'pill-waiting':'pill-todo')}">${sOk&&tOk?'Validée':(sOk?'En attente':'À suivre')}</span></div>${!tOk ? `<button type="button" class="btn btn-success btn-sm" onclick="valSession('${esc(s.id)}',${m.id}, this)">Valider</button>` : ""}</div>`;
+                    }).join("")}
+                `;
+                stBox.appendChild(card);
+            });
+        }
+
+        async function renderTrainer() {
+            const trId = sessionStorage.getItem(KEYS.session);
+            const authEl = document.getElementById("trainerAuthSection");
+            const viewEl = document.getElementById("trainerPortalView");
+            const logoutBtn = document.getElementById("btnLogout");
+            const syncEl = document.getElementById("trSyncStatus");
+
+            if (!trId) {
+                authEl.style.display = "block"; viewEl.style.display = "none"; logoutBtn.style.display = "none";
+                return;
+            }
+
+            // 1. Affichage immediat depuis le cache local
+            let tr = getOneLocal("trainers", trId);
+            if (tr) {
+                authEl.style.display = "none"; viewEl.style.display = "block"; logoutBtn.style.display = "inline-flex";
+                const localStudents = getAllLocal("students").filter(s => s.trainerId === tr.id);
+                drawTrainerUI(tr, localStudents);
+                renderTrainerQCM(true);
+            }
+
+            // 2. Synchronisation ciblee en arriere-plan (uniquement les apprenants de ce formateur)
+            if (cloudOn && db) {
+                if (syncEl) syncEl.textContent = "Synchronisation...";
+                tr = await syncOne("trainers", trId);
+                if (!tr) { sessionStorage.removeItem(KEYS.session); renderTrainer(); return; }
+                authEl.style.display = "none"; viewEl.style.display = "block"; logoutBtn.style.display = "inline-flex";
+                const freshStudents = (await syncCollection("students", col => col.where("trainerId", "==", tr.id)))
+                    .filter(s => s.trainerId === tr.id);
+                drawTrainerUI(tr, freshStudents);
+                await renderTrainerQCM(false);
+                if (syncEl) syncEl.textContent = "À jour";
+            } else if (!tr) {
+                sessionStorage.removeItem(KEYS.session);
+                renderTrainer();
+            }
+        }
+
+        function fixSched(stId, btn) {
+            const val = document.getElementById("sched_" + stId).value.trim();
+            if (!val) {
+                showAlert("Saisissez ou modifiez l'horaire avant de verrouiller.", "error");
+                return;
+            }
+            setBtnLoading(btn, true, "Verrouillage...");
+            saveOptimistic("students", stId, { fixedSchedule: val });
+            const tr = getOneLocal("trainers", sessionStorage.getItem(KEYS.session));
+            if (tr) drawTrainerUI(tr, getAllLocal("students").filter(s => s.trainerId === tr.id));
+            showAlert("Horaire verrouillé et synchronisé avec le portail apprenant.", "success");
+            setBtnLoading(btn, false);
+        }
+
+        function valSession(stId, modId, btn) {
+            setBtnLoading(btn, true, "Validation...");
+            const st = getOneLocal("students", stId);
+            if (!st) { setBtnLoading(btn, false); return; }
+            const arr = Array.from(new Set([...(st.trainerValidatedIds||[]), modId]));
+            saveOptimistic("students", stId, { trainerValidatedIds: arr });
+            const tr = getOneLocal("trainers", sessionStorage.getItem(KEYS.session));
+            if (tr) drawTrainerUI(tr, getAllLocal("students").filter(s => s.trainerId === tr.id));
+            showAlert("Session validée.", "success");
+            setBtnLoading(btn, false);
+        }
+
+        async function renderTrainerQCM(localOnly = false) {
+            const trId = sessionStorage.getItem(KEYS.session);
+            const cKey = document.getElementById("trQuizCourse").value;
+            const doc = localOnly ? getOneLocal("quizzes", trId + "__" + cKey) : await syncOne("quizzes", trId + "__" + cKey);
+            const qs = doc?.questions || [];
+            document.getElementById("trQList").innerHTML = qs.map((q, i) =>
+                `<div class="session-row"><div><strong>${i+1}. ${esc(q.q)}</strong><br><small>Réponse : ${esc(q.options[q.answer] || "")}</small></div><button type="button" class="btn btn-danger btn-sm" onclick="delQ('${esc(cKey)}',${i}, this)">Supprimer</button></div>`
+            ).join("") || "<p style='color:var(--text-gray);'>Aucune question personnalisée pour cette matière.</p>";
+        }
+
+        document.getElementById("trAddQForm").addEventListener("submit", e => {
+            e.preventDefault();
+            const btn = document.getElementById("btnAddQ");
+            setBtnLoading(btn, true, "Ajout...");
+            const trId = sessionStorage.getItem(KEYS.session);
+            const cKey = document.getElementById("trQuizCourse").value;
+            const doc = getOneLocal("quizzes", trId + "__" + cKey);
+            const qs = [...(doc?.questions || []), {
+                q: document.getElementById("trQText").value.trim(),
+                options: [document.getElementById("trOptA").value.trim(), document.getElementById("trOptB").value.trim(), document.getElementById("trOptC").value.trim()],
+                answer: Number(document.getElementById("trRight").value)
+            }];
+            saveOptimistic("quizzes", trId + "__" + cKey, { trainerId: trId, courseKey: cKey, questions: qs });
+            e.target.reset();
+            renderTrainerQCM(true);
+            showAlert("Question ajoutée.", "success");
+            setBtnLoading(btn, false);
+        });
+
+        function delQ(cKey, idx, btn) {
+            setBtnLoading(btn, true, "Suppression...");
+            const trId = sessionStorage.getItem(KEYS.session);
+            const doc = getOneLocal("quizzes", trId + "__" + cKey);
+            const qs = (doc?.questions || []).filter((_, i) => i !== idx);
+            saveOptimistic("quizzes", trId + "__" + cKey, { trainerId: trId, courseKey: cKey, questions: qs });
+            renderTrainerQCM(true);
+            setBtnLoading(btn, false);
+        }
+
+        document.addEventListener("DOMContentLoaded", () => { initDB(); renderTrainer(); });
+    </script>
+</body>
+</html>
