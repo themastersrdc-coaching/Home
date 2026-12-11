@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>THE MASTERS PORTAL | Supervision & Service Client</title>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <style>
+        :root {
+            --brand-blue: #0095D9;
+            --brand-gold: #F4B41A;
+            --brand-dark: #111111;
+            --bg-light: #F4F8FB;
+            --white: #FFFFFF;
+            --text-gray: #4A5568;
+            --border-color: #CBD5E1;
+            --success: #16A34A;
+            --success-bg: #DCFCE7;
+            --danger: #DC2626;
+            --danger-bg: #FEE2E2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg-light); color: var(--brand-dark); line-height: 1.6; min-height: 100vh; }
+
+        header {
+            background-color: var(--brand-dark);
+            color: var(--white);
+            padding: 1rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 4px solid var(--brand-gold);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .brand-title { display: flex; align-items: center; gap: 12px; }
+        .brand-logo-badge { background-color: var(--brand-gold); color: var(--brand-dark); font-weight: 900; padding: 0.45rem 0.9rem; border-radius: 6px; font-size: 0.9rem; }
+        .brand-title h1 { font-size: 1.3rem; }
+        .brand-title span { color: var(--brand-gold); }
+
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0.7rem 1.2rem; border-radius: 8px; font-weight: 700; font-size: 0.9rem; cursor: pointer; border: none; transition: transform 0.1s ease, opacity 0.2s ease; }
+        .btn:active:not(:disabled) { transform: scale(0.98); }
+        .btn:disabled { opacity: 0.7; cursor: not-allowed; }
+        .btn-block { width: 100%; }
+        .btn-sm { padding: 0.48rem 0.9rem; font-size: 0.82rem; }
+        .btn-gold { background-color: var(--brand-gold); color: var(--brand-dark); }
+        .btn-dark { background-color: var(--brand-dark); color: var(--white); }
+        .btn-danger { background-color: var(--danger); color: var(--white); }
+        .btn-outline { background-color: var(--white); border: 1.5px solid var(--border-color); color: var(--brand-dark); }
+
+        .spinner {
+            width: 15px;
+            height: 15px;
+            border: 2.5px solid currentColor;
+            border-right-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            animation: spin360 0.7s linear infinite;
+            flex-shrink: 0;
+        }
+        @keyframes spin360 { to { transform: rotate(360deg); } }
+
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 5%; }
+        .alert { padding: 1rem 1.25rem; border-radius: 8px; margin-bottom: 1.4rem; font-weight: 600; display: none; }
+        .alert.error { background: var(--danger-bg); color: #991B1B; border-left: 4px solid var(--danger); display: block; }
+        .alert.success { background: var(--success-bg); color: #166534; border-left: 4px solid var(--success); display: block; }
+        .alert.info { background: #E0F2FE; color: #075985; border-left: 4px solid var(--brand-blue); display: block; }
+
+        .auth-wrapper { max-width: 500px; margin: 2rem auto; background: var(--white); border-radius: 16px; padding: 2.2rem; box-shadow: 0 12px 32px rgba(0,0,0,0.08); border-top: 6px solid var(--brand-dark); }
+        .form-group { margin-bottom: 1.15rem; }
+        .form-group label { display: block; font-weight: 700; margin-bottom: 0.35rem; font-size: 0.9rem; }
+        .form-group input { width: 100%; padding: 0.75rem 0.95rem; border: 1.5px solid var(--border-color); border-radius: 8px; font-size: 0.95rem; }
+
+        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.8rem; }
+        .kpi-card { background: var(--white); border-radius: 12px; padding: 1.2rem; border: 1px solid #E2E8F0; border-top: 4px solid var(--brand-blue); }
+        .kpi-card strong { display: block; font-size: 1.8rem; margin-top: 0.25rem; }
+
+        .card { background: var(--white); border-radius: 14px; padding: 1.6rem; box-shadow: 0 6px 18px rgba(0,0,0,0.05); margin-bottom: 1.6rem; border: 1px solid #E2E8F0; }
+        .card-header-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 1rem; padding-bottom: 0.6rem; border-bottom: 2px solid var(--bg-light); display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .row-item { display: flex; justify-content: space-between; align-items: center; padding: 0.75rem 1rem; background: var(--bg-light); border-radius: 8px; margin-bottom: 0.55rem; flex-wrap: wrap; gap: 10px; }
+        .status-pill { font-size: 0.72rem; font-weight: 800; padding: 0.22rem 0.7rem; border-radius: 50px; text-transform: uppercase; }
+        .pill-valid { background: var(--success-bg); color: #166534; }
+        .pill-todo { background: #E2E8F0; color: #334155; }
+        .pill-pro { background: #FEF3C7; color: #92400E; border: 1px solid var(--brand-gold); }
+        .sync-badge { font-size: 0.76rem; font-weight: 700; color: var(--text-gray); }
+
+        @media (max-width: 820px) { .kpi-grid { grid-template-columns: 1fr 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand-title">
+            <div class="brand-logo-badge">THE MASTERS</div>
+            <h1>MASTERS PORTAL <span>SUPERVISION</span></h1>
+        </div>
+        <button type="button" id="btnLogout" class="btn btn-danger btn-sm" style="display:none;" onclick="logoutSup(this)">Déconnexion</button>
+    </header>
+
+    <div class="container">
+        <div id="globalAlert" class="alert"></div>
+
+        <div id="supAuthSection" class="auth-wrapper">
+            <h2 style="text-align:center; margin-bottom:0.35rem;">Accès Supervision & IT</h2>
+            <p style="text-align:center; color:var(--text-gray); margin-bottom:1.4rem; font-size:0.9rem;">
+                Connectez-vous avec votre compte superviseur Firebase.
+            </p>
+            <form id="supLoginForm">
+                <div class="form-group">
+                    <label for="supEmail">E-mail superviseur *</label>
+                    <input type="email" id="supEmail" placeholder="superviseur@domaine.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="supPassword">Mot de passe *</label>
+                    <input type="password" id="supPassword" placeholder="Entrez votre mot de passe" required>
+                </div>
+                <button type="submit" id="btnSupLogin" class="btn btn-dark btn-block">Ouvrir le tableau de supervision</button>
+            </form>
+        </div>
+
+        <div id="supDashboard" style="display:none;">
+            <div class="kpi-grid">
+                <div class="kpi-card"><span>Formateurs</span><strong id="kpiTr">0</strong></div>
+                <div class="kpi-card" style="border-top-color:var(--brand-gold);"><span>Apprenants</span><strong id="kpiSt">0</strong></div>
+                <div class="kpi-card" style="border-top-color:var(--success);"><span>Certifiés</span><strong id="kpiCert">0</strong></div>
+                <div class="kpi-card" style="border-top-color:var(--danger);"><span>Codes perdus</span><strong id="kpiRec">0</strong></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header-title">
+                    <span>Demandes de récupération de code perdu</span>
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span id="supSyncStatus" class="sync-badge"></span>
+                        <button type="button" id="btnSupRefresh" class="btn btn-outline btn-sm" onclick="refreshSup(this)">Actualiser</button>
+                    </div>
+                </div>
+                <div id="supRecList"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header-title"><span>Supervision des Formateurs & Plans Pro</span></div>
+                <div id="supTrList"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-header-title"><span>Supervision des Apprenants</span></div>
+                <div id="supStList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyAZgQZFK3bBk-Ot_vQwGNv8fi-haq-aL1g",
+            authDomain: "themastersrdcportal.firebaseapp.com",
+            projectId: "themastersrdcportal",
+            storageBucket: "themastersrdcportal.firebasestorage.app",
+            messagingSenderId: "241698271009",
+            appId: "1:241698271009:web:a552368251cde5d7a91860",
+            measurementId: "G-N2LNQ9RVWJ"
+        };
+        const SECURITY_SALT = "THE_MASTERS_DRC_SALT_2026_V1";
+
+        const COURSE_TITLES = {
+            marketing_digital: "Marketing Digital",
+            word: "Word",
+            excel: "Excel Avancé",
+            bureautique_totale: "Bureautique Totale",
+            chatbots: "Chatbots Botpress"
+        };
+
+        let app = null, auth = null, db = null, cloudOn = false;
+        const KEYS = { trainers: "mp_fb_trainers_v1", students: "mp_fb_students_v1", recoveries: "mp_fb_recoveries_v1" };
+
+        function setBtnLoading(btn, isLoading, loadingText = "Chargement...") {
+            if (!btn) return;
+            if (isLoading) {
+                if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+                btn.disabled = true;
+                btn.innerHTML = `<span class="spinner"></span><span>${esc(loadingText)}</span>`;
+            } else {
+                btn.disabled = false;
+                if (btn.dataset.origHtml) {
+                    btn.innerHTML = btn.dataset.origHtml;
+                    delete btn.dataset.origHtml;
+                }
+            }
+        }
+
+        function initFirebase() {
+            if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== "VOTRE_API_KEY" && typeof firebase !== "undefined") {
+                try {
+                    app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FIREBASE_CONFIG);
+                    auth = firebase.auth();
+                    db = firebase.firestore();
+                    cloudOn = true;
+                } catch (e) {
+                    cloudOn = false;
+                }
+            }
+        }
+
+        function readArr(k) { try { return JSON.parse(localStorage.getItem(k) || "[]"); } catch { return []; } }
+        function writeArr(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
+        function upsertLocal(col, item) {
+            const arr = readArr(KEYS[col]);
+            const idx = arr.findIndex(x => x.id === item.id);
+            if (idx === -1) arr.push(item); else arr[idx] = { ...arr[idx], ...item };
+            writeArr(KEYS[col], arr);
+        }
+
+        function getAllLocal(col) { return readArr(KEYS[col]); }
+        function getOneLocal(col, id) { return readArr(KEYS[col]).find(x => x.id === id) || null; }
+
+        async function syncCollection(col) {
+            const localItems = getAllLocal(col);
+            if (!cloudOn || !db) return localItems;
+            try {
+                const s = await db.collection(col).get();
+                const cloudItems = s.docs.map(d => ({ ...d.data(), id: d.id }));
+                const map = new Map();
+                localItems.forEach(x => map.set(x.id, x));
+                cloudItems.forEach(x => {
+                    const merged = { ...(map.get(x.id) || {}), ...x };
+                    map.set(x.id, merged);
+                    upsertLocal(col, merged);
+                });
+                return Array.from(map.values());
+            } catch (e) {
+                return localItems;
+            }
+        }
+
+        function saveOptimistic(col, id, data) {
+            const existing = getOneLocal(col, id) || {};
+            const item = { ...existing, ...data, id };
+            upsertLocal(col, item);
+            if (cloudOn && db) {
+                db.collection(col).doc(id).set(item, { merge: true }).catch(() => {
+                    showAlert("Mise à jour locale effectuée, mais Firestore a refusé l'écriture : vérifiez vos règles Firestore.", "info");
+                });
+            }
+            return item;
+        }
+
+        async function hashCode(str) {
+            const text = SECURITY_SALT + "::" + String(str || "").trim();
+            if (window.crypto && window.crypto.subtle) {
+                const msg = new TextEncoder().encode(text);
+                const buf = await crypto.subtle.digest("SHA-256", msg);
+                return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+            }
+            let h = 2166136261;
+            for (let i = 0; i < text.length; i++) {
+                h ^= text.charCodeAt(i);
+                h += (h << 1) + (h << 4) + (h << 7) + (h << 8) + (h << 24);
+            }
+            return "fbk_" + (h >>> 0).toString(16);
+        }
+
+        function randCode(len, chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789") {
+            let out = "";
+            for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+            return out;
+        }
+
+        function showAlert(msg, type = "error") {
+            const el = document.getElementById("globalAlert");
+            el.textContent = msg;
+            el.className = "alert " + type;
+        }
+
+        function esc(s) {
+            return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+        }
+
+        document.getElementById("supLoginForm").addEventListener("submit", async e => {
+            e.preventDefault();
+            const btn = document.getElementById("btnSupLogin");
+            const email = document.getElementById("supEmail").value.trim();
+            const password = document.getElementById("supPassword").value;
+
+            if (!cloudOn || !auth) {
+                showAlert("Configurez FIREBASE_CONFIG et activez Firebase Authentication pour vous connecter.", "error");
+                return;
+            }
+
+            setBtnLoading(btn, true, "Connexion...");
+
+            try {
+                await auth.signInWithEmailAndPassword(email, password);
+                document.getElementById("globalAlert").className = "alert";
+                e.target.reset();
+            } catch (err) {
+                showAlert("Connexion refusée : vérifiez l'e-mail ou le mot de passe du superviseur.", "error");
+            } finally {
+                setBtnLoading(btn, false);
+            }
+        });
+
+        async function logoutSup(btn) {
+            setBtnLoading(btn, true, "Déconnexion...");
+            try {
+                if (cloudOn && auth) {
+                    await auth.signOut();
+                }
+            } finally {
+                setBtnLoading(btn, false);
+            }
+        }
+
+        function drawSupUI(trainers, students, recoveriesAll) {
+            const recoveries = recoveriesAll.filter(r => r.status === "pending");
+
+            document.getElementById("kpiTr").textContent = trainers.length;
+            document.getElementById("kpiSt").textContent = students.length;
+            document.getElementById("kpiCert").textContent = students.filter(s => s.certified).length;
+            document.getElementById("kpiRec").textContent = recoveries.length;
+
+            document.getElementById("supRecList").innerHTML = recoveries.length
+                ? recoveries.map(r => `<div class="row-item"><div><strong>${esc(r.userName)}</strong> (${esc(r.userId)} — ${r.role === "trainer" ? "Formateur" : "Apprenant"})<br><small>Contact : ${esc(r.contact)}</small></div><button type="button" class="btn btn-gold btn-sm" onclick="resetUserCode('${esc(r.role)}','${esc(r.userId)}','${esc(r.id)}', this)">Générer un nouveau code</button></div>`).join("")
+                : "<p style='color:var(--text-gray);'>Aucune demande en attente.</p>";
+
+            document.getElementById("supTrList").innerHTML = trainers.length
+                ? trainers.map(t => {
+                    const cList = (t.assignedCourses || []).map(k => COURSE_TITLES[k] || k).join(", ");
+                    const nbSt = students.filter(s => s.trainerId === t.id).length;
+                    return `<div class="row-item"><div><strong>${esc(t.name)}</strong> (${esc(t.id)}) <span class="status-pill ${t.isPro ? 'pill-pro' : 'pill-todo'}">${t.isPro ? 'PRO' : 'Gratuit (2 max)'}</span><br><small>Matières : ${esc(cList)} | Apprenants : ${nbSt} | E-mail : ${esc(t.email)}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn btn-gold btn-sm" onclick="togglePro('${esc(t.id)}',${!t.isPro}, this)">${t.isPro ? 'Repasser Gratuit' : 'Activer Pro'}</button><button type="button" class="btn btn-dark btn-sm" onclick="resetUserCode('trainer','${esc(t.id)}','', this)">Régénérer code</button></div></div>`;
+                }).join("")
+                : "<p style='color:var(--text-gray);'>Aucun formateur inscrit.</p>";
+
+            document.getElementById("supStList").innerHTML = students.length
+                ? students.map(s => `<div class="row-item"><div><strong>${esc(s.name)}</strong> (${esc(s.id)}) — ${esc(COURSE_TITLES[s.courseKey] || s.courseKey)}<br><small>Formateur : ${esc(s.trainerName || s.trainerId)} | Horaire : ${esc(s.fixedSchedule || "Non fixé")}</small></div><div style="display:flex;gap:8px;align-items:center;"><span class="status-pill ${s.certified ? 'pill-valid' : 'pill-todo'}">${s.certified ? 'Certifié (' + s.examScore + '%)' : 'En cours'}</span><button type="button" class="btn btn-outline btn-sm" onclick="resetUserCode('student','${esc(s.id)}','', this)">Régénérer code</button></div></div>`).join("")
+                : "<p style='color:var(--text-gray);'>Aucun apprenant inscrit.</p>";
+        }
+
+        async function renderSup() {
+            const user = cloudOn && auth ? auth.currentUser : null;
+            const authEl = document.getElementById("supAuthSection");
+            const dashEl = document.getElementById("supDashboard");
+            const logoutBtn = document.getElementById("btnLogout");
+            const syncEl = document.getElementById("supSyncStatus");
+
+            if (!user) {
+                authEl.style.display = "block";
+                dashEl.style.display = "none";
+                logoutBtn.style.display = "none";
+                return;
+            }
+
+            authEl.style.display = "none";
+            dashEl.style.display = "block";
+            logoutBtn.style.display = "inline-flex";
+
+            // 1. Affichage immediat depuis le cache local
+            drawSupUI(getAllLocal("trainers"), getAllLocal("students"), getAllLocal("recoveries"));
+
+            // 2. Synchronisation parallele de toutes les collections en arriere-plan
+            if (cloudOn && db) {
+                if (syncEl) syncEl.textContent = "Synchronisation...";
+                const [trainers, students, recoveries] = await Promise.all([
+                    syncCollection("trainers"),
+                    syncCollection("students"),
+                    syncCollection("recoveries")
+                ]);
+                drawSupUI(trainers, students, recoveries);
+                if (syncEl) syncEl.textContent = "À jour";
+            }
+        }
+
+        async function refreshSup(btn) {
+            setBtnLoading(btn, true, "Actualisation...");
+            try {
+                await renderSup();
+            } finally {
+                setBtnLoading(btn, false);
+            }
+        }
+
+        function togglePro(trId, makePro, btn) {
+            setBtnLoading(btn, true, "Mise à jour...");
+            saveOptimistic("trainers", trId, { isPro: makePro });
+            drawSupUI(getAllLocal("trainers"), getAllLocal("students"), getAllLocal("recoveries"));
+            showAlert(makePro ? "Statut Formateur Pro activé." : "Compte repassé en plan gratuit.", "success");
+            setBtnLoading(btn, false);
+        }
+
+        async function resetUserCode(role, userId, recId, btn) {
+            setBtnLoading(btn, true, "Génération...");
+            try {
+                const newCode = (role === "trainer" ? "MP-" : "") + randCode(6);
+                const codeHash = await hashCode(newCode);
+                const col = role === "trainer" ? "trainers" : "students";
+
+                saveOptimistic(col, userId, { codeHash });
+                if (recId) saveOptimistic("recoveries", recId, { status: "resolved" });
+
+                if (navigator.clipboard?.writeText) navigator.clipboard.writeText(newCode).catch(() => {});
+                drawSupUI(getAllLocal("trainers"), getAllLocal("students"), getAllLocal("recoveries"));
+                showAlert("Nouveau code généré pour " + userId + " : " + newCode + " (copié dans le presse-papiers).", "success");
+            } finally {
+                setBtnLoading(btn, false);
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initFirebase();
+            if (cloudOn && auth) {
+                auth.onAuthStateChanged(() => renderSup());
+            } else {
+                renderSup();
+            }
+        });
+    </script>
+</body>
+</html>
